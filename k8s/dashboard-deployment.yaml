@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dashboard
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dashboard
+  template:
+    metadata:
+      labels:
+        app: dashboard
+    spec:
+      containers:
+        - name: dashboard
+          image: elestio/parse-dashboard:latest
+          ports:
+            - containerPort: 4040
+          env:
+            - name: PARSE_DASHBOARD_SERVER_URL
+              valueFrom:
+                secretKeyRef:
+                  name: coretemplate-secrets
+                  key: PARSE_SERVER_URL
+            - name: PARSE_DASHBOARD_APP_ID
+              valueFrom:
+                secretKeyRef:
+                  name: coretemplate-secrets
+                  key: PARSE_SERVER_APPLICATION_ID
+            - name: PARSE_DASHBOARD_MASTER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: coretemplate-secrets
+                  key: PARSE_SERVER_MASTER_KEY
+            - name: PARSE_DASHBOARD_USER_ID
+              valueFrom:
+                secretKeyRef:
+                  name: coretemplate-secrets
+                  key: PARSE_ADMIN_USERNAME
+            - name: PARSE_DASHBOARD_USER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: coretemplate-secrets
+                  key: PARSE_ADMIN_PASSWORD
+            - name: PARSE_DASHBOARD_APP_NAME
+              value: "Conquer"
+            - name: PARSE_DASHBOARD_ALLOW_INSECURE_HTTP
+              value: "1"
+            - name: PARSE_SERVER_ALLOW_ORIGIN
+              value: "*"
+            - name: PARSE_SERVER_ALLOW_HEADERS
+              value: "X-ENCRYPT-CONTEXT"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dashboard
+spec:
+  selector:
+    app: dashboard
+  ports:
+    - port: 4040
+      targetPort: 4040

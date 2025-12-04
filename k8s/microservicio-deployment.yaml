@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: microservicio
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: microservicio
+  template:
+    metadata:
+      labels:
+        app: microservicio
+    spec:
+      imagePullSecrets:
+        - name: gitlab-registry
+      containers:
+        - name: microservicio
+          image: registry.gitlab.com/teamkiri/microservicio-assets-bucket:prod
+          ports:
+            - containerPort: 60300
+          env:
+            # GCS Configuration (replaces S3/DigitalOcean Spaces)
+            - name: STORAGE_TYPE
+              value: "gcs"
+            - name: GCS_BUCKET_NAME
+              value: "coretemplate-files"
+            - name: GCS_PROJECT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: gcs-credentials
+                  key: project_id
+                  optional: true
+            - name: GOOGLE_APPLICATION_CREDENTIALS
+              value: "/var/secrets/google/key.json"
+            - name: MICROSERVICIO_PORT
+              value: "60300"
+            # Legacy S3 config (for backward compatibility if needed)
+            - name: BUCKET_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: coretemplate-secrets
+                  key: BUCKET_NAME
+                  optional: true
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: coretemplate-secrets
+                  key: AWS_ACCESS_KEY_ID
+                  optional: true
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: coretemplate-secrets
+                  key: AWS_SECRET_ACCESS_KEY
+                  optional: true
+            - name: S3_ENDPOINT
+              valueFrom:
+                secretKeyRef:
+                  name: coretemplate-secrets
+                  key: S3_ENDPOINT
+                  optional: true
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "2Gi"
+          volumeMounts:
+            - name: gcs-credentials
+              mountPath: /var/secrets/google
+              readOnly: true
+      volumes:
+        - name: gcs-credentials
+          secret:
+            secretName: gcs-credentials
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: microservicio
+spec:
+  selector:
+    app: microservicio
+  ports:
+    - port: 61318
+      targetPort: 60300

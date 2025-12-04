@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ds
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ds
+  template:
+    metadata:
+      labels:
+        app: ds
+    spec:
+      imagePullSecrets:
+        - name: gitlab-registry
+      containers:
+        - name: ds
+          image: registry.gitlab.com/teamkiri/datasender-docker:prod
+          command: ["/bin/sh", "-c", "node /app/script/createFiles.js && pm2-runtime start /app/app.js"]
+          ports:
+            - containerPort: 3000
+          env:
+            - name: IS_EXTERNAL_CODE
+              valueFrom:
+                secretKeyRef:
+                  name: coretemplate-secrets
+                  key: IS_EXTERNAL_CODE
+            - name: DS_INTERVAL
+              valueFrom:
+                secretKeyRef:
+                  name: coretemplate-secrets
+                  key: DS_INTERVAL
+            - name: DB_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: coretemplate-secrets
+                  key: MYSQLDB_HOST
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: coretemplate-secrets
+                  key: MYSQLDB_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: coretemplate-secrets
+                  key: MYSQLDB_ROOT_PASSWORD
+            - name: DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: coretemplate-secrets
+                  key: MYSQLDB_DATABASE
+            - name: DB_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: coretemplate-secrets
+                  key: MYSQLDB_DOCKER_PORT

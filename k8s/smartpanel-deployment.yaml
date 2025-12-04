@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smartpanel
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: smartpanel
+  template:
+    metadata:
+      labels:
+        app: smartpanel
+    spec:
+      imagePullSecrets:
+        - name: gitlab-registry
+      containers:
+        - name: smartpanel
+          image: registry.gitlab.com/teamkiri/conquer-panel:prod
+          ports:
+            - containerPort: 80
+          envFrom:
+            - secretRef:
+                name: smartpanel-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: smartpanel
+spec:
+  selector:
+    app: smartpanel
+  ports:
+    - port: 80
+      targetPort: 80

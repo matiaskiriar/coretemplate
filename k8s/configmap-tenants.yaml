@@ -1,0 +1,55 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tenant-config
+data:
+  # Domain to Tenant ID mapping
+  # Format: domain=tenantId
+  tenants.conf: |
+    mostor.smartpanel.ar=mostor
+    morelli.smartpanel.ar=morelli
+    cliente1.grido.smartpanel.ar=grido-cliente1
+    cliente2.grido.smartpanel.ar=grido-cliente2
+    mostor.marketplace.ar=mostor
+    morelli.marketplace.ar=morelli
+    cliente1.grido.marketplace.ar=grido-cliente1
+    cliente2.grido.marketplace.ar=grido-cliente2
+  
+  # JSON format for easier parsing in applications
+  tenants.json: |
+    {
+      "tenants": [
+        {
+          "id": "mostor",
+          "name": "Mostor",
+          "domains": {
+            "smartpanel": "mostor.smartpanel.ar",
+            "marketplace": "mostor.marketplace.ar"
+          }
+        },
+        {
+          "id": "morelli",
+          "name": "Morelli",
+          "domains": {
+            "smartpanel": "morelli.smartpanel.ar",
+            "marketplace": "morelli.marketplace.ar"
+          }
+        },
+        {
+          "id": "grido-cliente1",
+          "name": "Grido Cliente 1",
+          "domains": {
+            "smartpanel": "cliente1.grido.smartpanel.ar",
+            "marketplace": "cliente1.grido.marketplace.ar"
+          }
+        },
+        {
+          "id": "grido-cliente2",
+          "name": "Grido Cliente 2",
+          "domains": {
+            "smartpanel": "cliente2.grido.smartpanel.ar",
+            "marketplace": "cliente2.grido.marketplace.ar"
+          }
+        }
+      ]
+    }

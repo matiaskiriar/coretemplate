@@ -1,0 +1,68 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: coretemplate-ingress
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/proxy-body-size: "300m"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - nombre.smartpanel.kiri.ar
+        - nombre.marketplace.kiri.ar
+        - nombre.parse.kiri.ar
+        - nombre.api.kiri.ar
+        - nombre.api2.kiri.ar
+      secretName: coretemplate-tls
+  rules:
+    - host: nombre.smartpanel.kiri.ar
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: smartpanel
+                port:
+                  number: 80
+    - host: nombre.marketplace.kiri.ar
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: pida-web
+                port:
+                  number: 80
+    - host: nombre.parse.kiri.ar
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: parse
+                port:
+                  number: 1337
+    - host: nombre.api.kiri.ar
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: api-sql-apps
+                port:
+                  number: 61208
+    - host: nombre.api2.kiri.ar
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: api
+                port:
+                  number: 61208

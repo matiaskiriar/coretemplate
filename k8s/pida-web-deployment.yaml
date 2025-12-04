@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pida-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pida-web
+  template:
+    metadata:
+      labels:
+        app: pida-web
+    spec:
+      imagePullSecrets:
+        - name: gitlab-registry
+      containers:
+        - name: pida-web
+          image: registry.gitlab.com/teamkiri/pida-web:prod
+          ports:
+            - containerPort: 80
+          envFrom:
+            - secretRef:
+                name: marketplace-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pida-web
+spec:
+  selector:
+    app: pida-web
+  ports:
+    - port: 80
+      targetPort: 80

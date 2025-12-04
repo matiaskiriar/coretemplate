@@ -1,0 +1,38 @@
+tenants:
+  - id: mostor
+    name: Mostor
+    domains:
+      smartpanel: mostor.smartpanel.ar
+      marketplace: mostor.marketplace.ar
+    status: active
+    created: "2024-01-15"
+    contact: contact@mostor.com
+    
+  - id: morelli
+    name: Morelli
+    domains:
+      smartpanel: morelli.smartpanel.ar
+      marketplace: morelli.marketplace.ar
+    status: active
+    created: "2024-02-01"
+    contact: contact@morelli.com
+    
+  - id: grido-cliente1
+    name: Grido Cliente 1
+    domains:
+      smartpanel: cliente1.grido.smartpanel.ar
+      marketplace: cliente1.grido.marketplace.ar
+    status: active
+    created: "2024-03-10"
+    contact: cliente1@grido.com
+    
+  - id: grido-cliente2
+    name: Grido Cliente 2
+    domains:
+      smartpanel: cliente2.grido.smartpanel.ar
+      marketplace: cliente2.grido.marketplace.ar
+    status: active
+    created: "2024-03-15"
+    contact: cliente2@grido.com
+
+# Add new tenants here following the same format

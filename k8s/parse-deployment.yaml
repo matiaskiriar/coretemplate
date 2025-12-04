@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: parse
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: parse
+  template:
+    metadata:
+      labels:
+        app: parse
+    spec:
+      containers:
+        - name: parse
+          image: elestio/parse-server:latest # Using latest as default from .env, ideally should be specific
+          ports:
+            - containerPort: 1337
+          env:
+            - name: PARSE_SERVER_APPLICATION_ID
+              valueFrom:
+                secretKeyRef:
+                  name: coretemplate-secrets
+                  key: PARSE_SERVER_APPLICATION_ID
+            - name: PARSE_SERVER_MASTER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: coretemplate-secrets
+                  key: PARSE_SERVER_MASTER_KEY
+            - name: PARSE_SERVER_DATABASE_URI
+              value: "mongodb://mongo:27017/dev"
+            - name: PARSE_SERVER_ALLOW_HEADERS
+              value: "X-ENCRYPT-CONTEXT"
+            - name: PARSE_SERVER_ALLOW_ORIGIN
+              value: "*"
+            - name: PARSE_SERVER_MASTER_KEY_IPS
+              value: "0.0.0.0/0"
+            - name: PARSE_SERVER_CLUSTER_ENABLED
+              value: "true"
+            - name: PARSE_SERVER_CLUSTER_WORKER_COUNT
+              value: "16"
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1Gi"
+            limits:
+              cpu: "2000m"
+              memory: "4Gi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: parse
+spec:
+  selector:
+    app: parse
+  ports:
+    - port: 1337
+      targetPort: 1337

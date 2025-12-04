@@ -1,0 +1,138 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: multitenant-ingress
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/proxy-body-size: "300m"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    # Smartpanel domains
+    - hosts:
+        - mostor.smartpanel.ar
+        - morelli.smartpanel.ar
+        - cliente1.grido.smartpanel.ar
+        - cliente2.grido.smartpanel.ar
+      secretName: smartpanel-tls
+    # Marketplace domains
+    - hosts:
+        - mostor.marketplace.ar
+        - morelli.marketplace.ar
+        - cliente1.grido.marketplace.ar
+        - cliente2.grido.marketplace.ar
+      secretName: marketplace-tls
+    # Parse/API domains (if needed)
+    - hosts:
+        - api.kiri.ar
+        - parse.kiri.ar
+      secretName: api-tls
+  rules:
+    # Smartpanel routes - all customers share the same backend
+    - host: mostor.smartpanel.ar
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: smartpanel
+                port:
+                  number: 80
+    - host: morelli.smartpanel.ar
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: smartpanel
+                port:
+                  number: 80
+    - host: cliente1.grido.smartpanel.ar
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: smartpanel
+                port:
+                  number: 80
+    - host: cliente2.grido.smartpanel.ar
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: smartpanel
+                port:
+                  number: 80
+    
+    # Marketplace routes - all customers share the same backend
+    - host: mostor.marketplace.ar
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: pida-web
+                port:
+                  number: 80
+    - host: morelli.marketplace.ar
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: pida-web
+                port:
+                  number: 80
+    - host: cliente1.grido.marketplace.ar
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: pida-web
+                port:
+                  number: 80
+    - host: cliente2.grido.marketplace.ar
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: pida-web
+                port:
+                  number: 80
+    
+    # API routes (shared backend)
+    - host: api.kiri.ar
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: api-sql-apps
+                port:
+                  number: 61208
+    
+    # Parse routes (shared backend)
+    - host: parse.kiri.ar
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: parse
+                port:
+                  number: 1337

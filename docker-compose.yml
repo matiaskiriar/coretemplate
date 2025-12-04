@@ -1,0 +1,191 @@
+version: "3.8"
+
+services:
+  db:
+    platform: linux/x86_64
+    image: mysql:8.0.30
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      timeout: 20s
+      retries: 10
+    volumes:
+      - ./db_data:/var/lib/mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: yourdb
+      MYSQL_PASSWORD: password
+    networks:
+      - backend
+
+  phpmyadmin:
+    depends_on:
+      - db
+    image: phpmyadmin
+    restart: always
+    ports:
+      - "$PHP_MYADMIN_PORT:80"
+    environment:
+      PMA_HOST: db
+      MYSQL_ROOT_PASSWORD: password
+      UPLOAD_LIMIT: 300M
+    networks:
+      - backend
+
+  mongo:
+    image: mongo
+    volumes:
+      - ./data:/data/db
+    restart: always
+    networks:
+      - backend
+        
+  parse:
+    depends_on:
+      - mongo
+    image: elestio/parse-server:${SOFTWARE_VERSION_TAG}
+    restart: always
+    ports:
+      - $PARSE_SERVER_PORT:1337
+    environment: 
+      PARSE_SERVER_APPLICATION_ID: ${PARSE_SERVER_APPLICATION_ID}
+      PARSE_SERVER_ALLOW_HEADERS: X-ENCRYPT-CONTEXT
+      PARSE_SERVER_ALLOW_ORIGIN: "*"
+      PARSE_SERVER_MASTER_KEY: ${PARSE_SERVER_MASTER_KEY}
+      PARSE_SERVER_DATABASE_URI: mongodb://mongo:27017/dev
+      PARSE_SERVER_MASTER_KEY_IPS: 0.0.0.0/0
+      PARSE_SERVER_CLUSTER_ENABLED: "true"
+      PARSE_SERVER_CLUSTER_WORKER_COUNT: 16
+    networks:
+      - backend
+
+  dashboard:
+    depends_on:
+      - parse
+      - mongo
+    image: elestio/parse-dashboard:${SOFTWARE_VERSION_TAG}
+    restart: always
+    ports:
+      - "$PARSE_DASHBOARD_PORT:4040"
+    environment:
+      PARSE_DASHBOARD_SERVER_URL: ${PARSE_SERVER_URL}
+      PARSE_SERVER_ALLOW_ORIGIN: "*"
+      PARSE_SERVER_ALLOW_HEADERS: X-ENCRYPT-CONTEXT
+      PARSE_DASHBOARD_APP_ID: ${PARSE_SERVER_APPLICATION_ID}
+      PARSE_DASHBOARD_MASTER_KEY: ${PARSE_SERVER_MASTER_KEY}
+      PARSE_DASHBOARD_APP_NAME: Conquer
+      PARSE_DASHBOARD_ALLOW_INSECURE_HTTP: "1"
+      PARSE_DASHBOARD_USER_ID: ${PARSE_ADMIN_USERNAME}
+      PARSE_DASHBOARD_USER_PASSWORD: ${PARSE_ADMIN_PASSWORD}
+    networks:
+      - backend
+      - frontend
+
+  api-sql-apps:
+    image: registry.gitlab.com/teamkiri/api-sql-apps:prod
+    restart: unless-stopped
+    env_file: ./.env
+    depends_on:
+      - db
+    links:
+      - parse
+    ports:
+      - $EXTERNAL_NODE_API_PORT:$NODE_DOCKER_PORT
+    environment:
+      DB_HOST: ${MYSQLDB_HOST}
+      DB_USER: ${MYSQLDB_USER}
+      DB_PASSWORD: ${MYSQLDB_ROOT_PASSWORD}
+      DB_NAME: ${MYSQLDB_DATABASE}
+      DB_PORT: ${MYSQLDB_DOCKER_PORT}
+    networks:
+      - backend
+      - frontend
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+  api:
+    image: registry.gitlab.com/teamkiri/api:prod
+    restart: unless-stopped
+    env_file: ./.env
+    depends_on:
+      - db
+    links:
+      - parse
+    ports:
+      - $EXTERNAL_NODE_API_2_PORT:$NODE_DOCKER_PORT
+    environment:
+      DB_HOST: ${MYSQLDB_HOST}
+      DB_USER: ${MYSQLDB_USER}
+      DB_PASSWORD: ${MYSQLDB_ROOT_PASSWORD}
+      DB_NAME: ${MYSQLDB_DATABASE}
+      DB_PORT: ${MYSQLDB_DOCKER_PORT}
+    networks:
+      - backend
+      - frontend
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+    
+  smartpanel:
+    image: registry.gitlab.com/teamkiri/conquer-panel:prod
+    restart: unless-stopped
+    ports:
+      - "$CONQUER_PANEL_PORT:80"
+    env_file:
+      - ./smartpanel.env
+    networks:
+      - frontend
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+  
+  pida-web:
+    image: registry.gitlab.com/teamkiri/pida-web:prod
+    restart: unless-stopped
+    ports:
+      - "$MARKETPLACE_PORT:80"
+    env_file:
+      - ./marketplace.env
+    networks:
+      - frontend
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+  ds:
+    image: registry.gitlab.com/teamkiri/datasender-docker:prod
+    restart: unless-stopped
+    command: /bin/sh -c "node /app/script/createFiles.js && pm2-runtime start /app/app.js"
+    ports:
+      - "$DATASENDER_PORT:3000"
+    env_file:
+      - ./.env
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+  microservicio:
+    depends_on:
+      - api
+    image: registry.gitlab.com/teamkiri/microservicio-assets-bucket:prod
+    restart: unless-stopped
+    ports:
+      - "$MICROSERVICIO_PORT:60300"
+    env_file: ./.env
+    networks:
+      - backend
+
+  watchtower:
+    image: containrrr/watchtower:1.7.1 
+    restart: always
+    volumes:
+      - /root/.docker/config.json:/config.json:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    command:
+      - "--interval=30"
+    environment:
+      WATCHTOWER_CLEANUP: "true"
+      WATCHTOWER_ROLLING_RESTART: "true"
+      WATCHTOWER_LABEL_ENABLE: "true"
+
+networks:
+  backend:
+  frontend:
+    name: proxymanager_default
+    external: true
