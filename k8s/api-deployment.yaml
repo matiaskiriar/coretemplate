@@ -19,6 +19,13 @@ spec:
           image: registry.gitlab.com/teamkiri/api:prod
           ports:
             - containerPort: 61208
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           env:
             - name: DB_HOST
               valueFrom:

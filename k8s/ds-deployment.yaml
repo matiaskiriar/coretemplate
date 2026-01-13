@@ -20,6 +20,13 @@ spec:
           command: ["/bin/sh", "-c", "node /app/script/createFiles.js && pm2-runtime start /app/app.js"]
           ports:
             - containerPort: 3000
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
           env:
             - name: IS_EXTERNAL_CODE
               valueFrom:

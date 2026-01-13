@@ -1,6 +1,6 @@
 # GKE Multi-Tenant Deployment Guide
 
-> 📊 **See the interactive architecture diagram**: [ARCHITECTURE.md](file:///home/matias/Documentos/services/Proyectos/coretemplate/ARCHITECTURE.md)
+> 📊 **See the interactive architecture diagram**: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Architecture Overview
 

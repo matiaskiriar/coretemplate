@@ -19,6 +19,13 @@ spec:
           image: registry.gitlab.com/teamkiri/conquer-panel:prod
           ports:
             - containerPort: 80
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
           envFrom:
             - secretRef:
                 name: smartpanel-secrets
